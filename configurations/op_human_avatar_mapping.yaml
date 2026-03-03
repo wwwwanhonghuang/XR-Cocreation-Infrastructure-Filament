@@ -1,0 +1,31 @@
+materials:
+  lit: "lit.filamat"
+  textured_lit: "textured_lit.filamat"
+
+init_render_objects:
+  - name: "main_camera"
+    use_builder: "CameraBuilder"
+    width: 1920
+    height: 1080
+
+  - name: "floor"
+    use_builder: "InfiniteFloorBuilder"
+    material: "lit"
+
+  - name: "vrm_avatar"
+    type: "vrm_model"
+    path: "../resources/model10.vrm"
+    material: "textured_lit"
+    use_builder: "VRMBuilder"
+  
+  - name: "point_cloud_example"
+    use_builder: "PointCloudExampleBuilder"
+    material: "lit"
+
+  - name: "openpose"
+    use_builder: "OpenposeExampleBuilder"
+    model_path: "/mnt/win_disk/Users/Micro/Desktop/relational_being_infrastructure/frameworks/Infrastructure-Avatar-Copresence/lib/install/openpose-v1.7.0/models"
+
+play_plan:
+  - ["openpose"]
+  - ["vrm_avatar"]
