@@ -34,7 +34,6 @@ bool CameraBuilder::build(filament::Engine* engine,
     );
     runtime->cameraController->update();
 
-    runtime->mRenderObjects.emplace(mName, this);
 
     return true;
 }

@@ -83,7 +83,6 @@ bool InfiniteFloorBuilder::build(filament::Engine* engine,
     engine->getTransformManager().create(floor->getEntity());
     scene->addEntity(floor->getEntity());
     runtime->mObjects.emplace(mName, std::move(floor));
-    runtime->mRenderObjects.emplace(mName, this);
 
     return true;
 

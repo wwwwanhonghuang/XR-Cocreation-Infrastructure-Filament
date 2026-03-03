@@ -118,6 +118,8 @@ bool App::buildObjectsFromYaml(const YAML::Node& root) {
         std::string key = node["use_builder"].as<std::string>();
         printf("Building object: %s\n", key.c_str());
         auto obj = ObjectFactory::instance().create(key);
+        const std::string name = node["name"].as<std::string>();
+
         if (!obj) {
             printf("Unknown builder: %s\n", obj->name().c_str());
             continue;
@@ -132,8 +134,15 @@ bool App::buildObjectsFromYaml(const YAML::Node& root) {
             continue;
         }
 
-        mRenderObjects.emplace(node["name"].as<std::string>(), std::move(obj)); // keep alive
-        mRenderObjects[node["name"].as<std::string>()]->postBuild(mEngine, mScene, runtime_context.get());
+        // Enforce unique names (recommended)
+        if (runtime_context->mRenderObjects.find(name) != runtime_context->mRenderObjects.end()) {
+            printf("Warning: Duplicate object name '%s' (builder=%s). Skipping.\n",
+                   name.c_str(), key.c_str());
+        }else{
+            runtime_context->mRenderObjects.emplace(name, obj);
+        }
+
+        runtime_context->mRenderObjects[name]->postBuild(mEngine, mScene, runtime_context.get());
 
     }
     return true;
@@ -156,17 +165,6 @@ void App::init(void* nativeWindow, uint32_t width, uint32_t height) {
     runtime_context->mView->setScene(mScene);
 
     runtime_context->mView->setViewport(filament::Viewport(0, 0, width, height));
-
-
-    // Light
-    mLightEntity = utils::EntityManager::get().create();
-    filament::LightManager::Builder(filament::LightManager::Type::SUN)
-        .color(filament::LinearColor(1.0f, 1.0f, 1.0f))
-        .intensity(100000.0f)
-        .direction({0.5f, -1.0f, -0.5f})
-        .castShadows(true)
-        .build(*mEngine, mLightEntity);
-    mScene->addEntity(mLightEntity);
 
 
     YAML::Node config = YAML::LoadFile("/mnt/win_disk/Users/Micro/Desktop/relational_being_infrastructure/frameworks/Infrastructure-Avatar-Copresence/frameworks/filament/configurations/op_human_avatar_mapping.yaml");
@@ -219,7 +217,7 @@ bool App::loadPlayPlanFromYaml(const YAML::Node& root) {
 
 void App::runStage(const std::vector<std::string>& stage, double dt) {
     // Filter missing objects
-    std::vector<ObjectRender*> tasks;
+    std::vector<std::shared_ptr<ObjectRender>> tasks;
     tasks.reserve(stage.size());
     for (const auto& name : stage) {
         auto it = runtime_context->mRenderObjects.find(name);
@@ -227,7 +225,7 @@ void App::runStage(const std::vector<std::string>& stage, double dt) {
             printf("play_plan: unknown object '%s'\n", name.c_str());
             continue;
         }
-        tasks.push_back(it->second.get());
+        tasks.push_back(it->second);
     }
     if (tasks.empty()) return;
 
@@ -239,7 +237,7 @@ void App::runStage(const std::vector<std::string>& stage, double dt) {
 
     // Stage size > 1: dispatch to pool + barrier wait
     mPool->reset_done();
-    for (auto* obj : tasks) {
+    for (std::shared_ptr<ObjectRender> obj : tasks) {
         mPool->enqueue([=] {
             // IMPORTANT: obj->tick must not call Filament APIs if it runs here.
             obj->tick(dt, /*engine*/nullptr, /*scene*/nullptr, runtime_context.get());
@@ -272,8 +270,6 @@ void App::cleanup() {
     }
     
     if (mEngine) {
-        if (mLightEntity) mEngine->destroy(mLightEntity);
-
         if (runtime_context->mNameManager) delete runtime_context->mNameManager;
         if (runtime_context->mView) mEngine->destroy(runtime_context->mView);
         if (mScene) mEngine->destroy(mScene);

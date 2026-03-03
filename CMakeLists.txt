@@ -30,7 +30,7 @@ main.cpp App.cpp src/components/FilaCameraController.cpp src/listener/SDLEventLi
 src/objects/FilaPointCloud.cpp src/object_renders/InfiniteFloorBuilder.cpp 
 src/object_renders/VRMBuilder.cpp src/stb_image_impl.cpp src/motion_capture/OpenPoseWrapper.cpp
 src/context/RuntimeContextManager.cpp src/object_renders/PointCloudExampleBuilder.cpp src/object_renders/OpenposeExampleBuilder.cpp
-src/object_renders/CameraBuilder.cpp
+src/object_renders/CameraBuilder.cpp src/object_renders/LightBuilder.cpp
 src/common/utils.cpp src/motion_capture/op_human_avatar_mapping.cpp
 )
 add_executable(${PROJECT_NAME} ${SOURCES})

@@ -48,7 +48,6 @@ bool PointCloudExampleBuilder::build(filament::Engine* engine,
     scene->addEntity(mPointCloud->getEntity());
 
     runtime->mObjects.emplace(mName, mPointCloud);
-    runtime->mRenderObjects.emplace(mName, this);
     return true;
 
 }

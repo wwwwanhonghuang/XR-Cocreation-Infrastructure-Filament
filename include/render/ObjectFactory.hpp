@@ -21,7 +21,7 @@ public:
         return creators.emplace(key, std::move(c)).second;
     }
 
-    std::unique_ptr<ObjectRender> create(const std::string& key) const {
+    std::shared_ptr<ObjectRender> create(const std::string& key) const {
         auto it = creators.find(key);
         if (it == creators.end()) return nullptr;
         return (it->second)();

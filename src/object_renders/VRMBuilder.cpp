@@ -87,7 +87,6 @@ bool VRMBuilder::build(filament::Engine* engine,
     }
 
     runtime->mObjects.emplace(mName, mAvatarAsset);
-    runtime->mRenderObjects.emplace(mName, this);
     
     return true;
 }

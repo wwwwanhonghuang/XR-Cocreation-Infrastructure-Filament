@@ -8,6 +8,14 @@ init_render_objects:
     width: 1920
     height: 1080
 
+  - name: "main_light"
+    use_builder: "LightBuilder"
+    intensity: 100000.0
+    color_type: "linear"
+    color_values: [1.0, 1.0, 1.0]
+    direction: [0.5, -1.0, -0.5]
+    cast_shadow: true
+
   - name: "floor"
     use_builder: "InfiniteFloorBuilder"
     material: "lit"

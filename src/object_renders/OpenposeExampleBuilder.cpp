@@ -55,7 +55,6 @@ bool OpenposeExampleBuilder::build(filament::Engine* engine,
             printf("OpenPose window created. Press 'h' to hide, 'q' to quit.\n");
         }
     }
-    runtime->mRenderObjects.emplace(mName, this);
 
     return true;
 }

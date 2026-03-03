@@ -52,44 +52,24 @@ public:
     void render();
     void cleanup();
 
-    std::shared_ptr<RuntimeContext> runtime_context = nullptr;
     void rotateJoint(const char* jointName, float radians);
     bool loadMaterialsFromYaml(const YAML::Node& root);
     bool buildObjectsFromYaml(const YAML::Node& root);
     bool loadPlayPlanFromYaml(const YAML::Node& root);
     void runStage(const std::vector<std::string>& stage, double dt);
-
     void postInitialization();
+
+    std::shared_ptr<RuntimeContext> runtime_context = nullptr;
+
 private:
 
     filament::Engine* mEngine = nullptr;
     filament::SwapChain* mSwapChain = nullptr;
     filament::Renderer* mRenderer = nullptr;
-
     filament::Scene* mScene = nullptr;
     std::unique_ptr<ThreadPool> mPool;
 
-
-    
-    std::unordered_map<std::string, std::unique_ptr<ObjectRender>> mRenderObjects;
-
-
     std::shared_ptr<FilaAsset> mAvatarAsset = nullptr;
-
-
-
-
-    utils::Entity mLightEntity;
-
-
-
-    cv::VideoCapture mCap;
-    cv::Mat mFrame;
-    bool mCameraOpen = false;
-
-
-    std::unique_ptr<FilaMesh> mFloor; 
-
 
     bool mRunning = true;
 
